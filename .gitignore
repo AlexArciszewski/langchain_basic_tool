@@ -13,3 +13,6 @@ __pycache__/
 .vscode/
 .idea/
 Intro+to+AI+-+Course+notes.pdf
+
+# Chroma vector database
+chroma_db/
