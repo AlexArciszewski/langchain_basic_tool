@@ -1,29 +1,16 @@
-from dotenv import load_dotenv
-
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_text_splitters import TokenTextSplitter
 
-from langchain_core.output_parsers.string import StrOutputParser
-from langchain_core.messages import SystemMessage
-from langchain_core.prompts import (
-    PromptTemplate,
-    HumanMessagePromptTemplate,
-    ChatPromptTemplate,
-)
-from langchain_core.runnables import RunnablePassthrough
-
-from langchain_openai import ChatOpenAI, OpenAIEmbeddings
+from langchain_ollama import OllamaEmbeddings
 from langchain_chroma import Chroma
 
-
-load_dotenv()
 
 print("LangChain imports successful!")
 
 loader_pdf = PyPDFLoader("Intro+to+AI+-+Course+notes.pdf")
 docs_list = loader_pdf.load()
-print(docs_list)
 
+print(f"Loaded {len(docs_list)} pages.")
 
 token_splitter = TokenTextSplitter(
     encoding_name="cl100k_base",
@@ -33,14 +20,27 @@ token_splitter = TokenTextSplitter(
 
 docs_list_tokens_split = token_splitter.split_documents(docs_list)
 
-#Embedding
+print(f"Created {len(docs_list_tokens_split)} chunks.")
 
-embedding = OpenAIEmbeddings(model='text-embedding-3-small')
-
-vectorstore = Chroma.from_documents(
-    documents = docs_list_tokens_split,
-    embedding = embedding,
-    persist_directory = "./chroma_db"
+embedding = OllamaEmbeddings(
+    model="nomic-embed-text"
 )
 
+vectorstore = Chroma.from_documents(
+    documents=docs_list_tokens_split,
+    embedding=embedding,
+    persist_directory="./chroma_db"
+)
 
+retriever = vectorstore.as_retriever(
+    search_type="mmr",
+    search_kwargs={
+        "k": 1,
+        "lambda_mult": 0.7
+    }
+)
+
+results = retriever.invoke("What did Alan Turing do?")
+
+print("\nSearch result:")
+print(results[0].page_content)
