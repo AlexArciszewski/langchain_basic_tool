@@ -6,3 +6,5 @@ langchain-openai
 langchain-chroma
 pypdf
 streamlit
+langchain-ollama
+tiktoken
