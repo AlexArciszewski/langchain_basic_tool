@@ -139,6 +139,7 @@ def get_rag_chain() -> Runnable:
     return build_rag_chain()
 
 
+
 def main() -> None:
     """Run the Streamlit application."""
     st.title("AI Course Assistant")
@@ -147,23 +148,25 @@ def main() -> None:
         "Ask questions about the Intro to AI course materials."
     )
 
-    try:
-        rag_chain = get_rag_chain()
-    except Exception as error:
-        st.error(f"Could not initialize the RAG application: {error}")
-        return
+    st.header("Ask a question", divider="blue")
 
-    question = st.text_input(
-        "Ask a question about the course:"
-    )
+    question = st.text_input("Type your question:")
 
-    if question.strip():
-        st.write("### Answer")
+    if st.button("Ask"):
+        if question.strip():
+            try:
+                rag_chain = get_rag_chain()
 
-        try:
-            st.write_stream(rag_chain.stream(question))
-        except Exception as error:
-            st.error(f"Could not generate an answer: {error}")
+                st.write("### Answer")
+
+                st.write_stream(rag_chain.stream(question))
+
+            except Exception as error:
+                st.error(
+                    f"Could not generate an answer: {error}"
+                )
+        else:
+            st.warning("Please type your question.")
 
 
 if __name__ == "__main__":
